@@ -4,3 +4,14 @@ build/
 *.xcuserstate
 xcuserdata/
 DerivedData/
+
+# Local signing and App Store distribution artifacts
+*.p12
+*.p8
+*.cer
+*.mobileprovision
+*.provisionprofile
+*.xcarchive/
+*.pkg
+ExportOptions.local.plist
+Signing.local.xcconfig

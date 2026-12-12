@@ -1,0 +1,250 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000000000000000000001 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* App.swift */; };
+		A10000000000000000000002 /* DocumentSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* DocumentSupport.swift */; };
+		A10000000000000000000003 /* EncryptedLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* EncryptedLibrary.swift */; };
+		A10000000000000000000004 /* ReaderDialog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* ReaderDialog.swift */; };
+		A10000000000000000000005 /* ReaderPDFView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* ReaderPDFView.swift */; };
+		A10000000000000000000006 /* ReaderShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* ReaderShortcut.swift */; };
+		A10000000000000000000007 /* ShortcutReference.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* ShortcutReference.swift */; };
+		A10000000000000000000008 /* ZoomControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* ZoomControl.swift */; };
+		A10000000000000000000009 /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* AppIcon.icns */; };
+		A1000000000000000000000A /* Jack.jpg in Resources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000A /* Jack.jpg */; };
+		A1000000000000000000000B /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000B /* PrivacyInfo.xcprivacy */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A20000000000000000000001 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+		A20000000000000000000002 /* DocumentSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentSupport.swift; sourceTree = "<group>"; };
+		A20000000000000000000003 /* EncryptedLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncryptedLibrary.swift; sourceTree = "<group>"; };
+		A20000000000000000000004 /* ReaderDialog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderDialog.swift; sourceTree = "<group>"; };
+		A20000000000000000000005 /* ReaderPDFView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderPDFView.swift; sourceTree = "<group>"; };
+		A20000000000000000000006 /* ReaderShortcut.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReaderShortcut.swift; sourceTree = "<group>"; };
+		A20000000000000000000007 /* ShortcutReference.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutReference.swift; sourceTree = "<group>"; };
+		A20000000000000000000008 /* ZoomControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoomControl.swift; sourceTree = "<group>"; };
+		A20000000000000000000009 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
+		A2000000000000000000000A /* Jack.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = Jack.jpg; sourceTree = "<group>"; };
+		A2000000000000000000000B /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		A2000000000000000000000C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A2000000000000000000000D /* Viewer.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Viewer.entitlements; sourceTree = "<group>"; };
+		A2000000000000000000000E /* Jack's PDF.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Jack's PDF.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A30000000000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A40000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				A40000000000000000000002 /* Sources */,
+				A40000000000000000000003 /* Resources */,
+				A2000000000000000000000C /* Info.plist */,
+				A2000000000000000000000D /* Viewer.entitlements */,
+				A40000000000000000000004 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A40000000000000000000002 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000001 /* App.swift */,
+				A20000000000000000000002 /* DocumentSupport.swift */,
+				A20000000000000000000003 /* EncryptedLibrary.swift */,
+				A20000000000000000000004 /* ReaderDialog.swift */,
+				A20000000000000000000005 /* ReaderPDFView.swift */,
+				A20000000000000000000006 /* ReaderShortcut.swift */,
+				A20000000000000000000007 /* ShortcutReference.swift */,
+				A20000000000000000000008 /* ZoomControl.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		A40000000000000000000003 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000009 /* AppIcon.icns */,
+				A2000000000000000000000A /* Jack.jpg */,
+				A2000000000000000000000B /* PrivacyInfo.xcprivacy */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		A40000000000000000000004 /* Products */ = {
+			isa = PBXGroup;
+			children = (A2000000000000000000000E /* Jack's PDF.app */,);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A50000000000000000000001 /* JacksPDFViewer */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A90000000000000000000002 /* Build configuration list for PBXNativeTarget "JacksPDFViewer" */;
+			buildPhases = (
+				A70000000000000000000001 /* Sources */,
+				A30000000000000000000001 /* Frameworks */,
+				A60000000000000000000001 /* Resources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = JacksPDFViewer;
+			productName = "Jack's PDF";
+			productReference = A2000000000000000000000E /* Jack's PDF.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A80000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					A50000000000000000000001 = {CreatedOnToolsVersion = 27.2; ProvisioningStyle = Automatic; };
+				};
+			};
+			buildConfigurationList = A90000000000000000000001 /* Build configuration list for PBXProject "JacksPDFViewer" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base,);
+			mainGroup = A40000000000000000000001;
+			productRefGroup = A40000000000000000000004 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (A50000000000000000000001 /* JacksPDFViewer */,);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A60000000000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000000000000000000009 /* AppIcon.icns in Resources */,
+				A1000000000000000000000A /* Jack.jpg in Resources */,
+				A1000000000000000000000B /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A70000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000000000000000000001 /* App.swift in Sources */,
+				A10000000000000000000002 /* DocumentSupport.swift in Sources */,
+				A10000000000000000000003 /* EncryptedLibrary.swift in Sources */,
+				A10000000000000000000004 /* ReaderDialog.swift in Sources */,
+				A10000000000000000000005 /* ReaderPDFView.swift in Sources */,
+				A10000000000000000000006 /* ReaderShortcut.swift in Sources */,
+				A10000000000000000000007 /* ShortcutReference.swift in Sources */,
+				A10000000000000000000008 /* ZoomControl.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		AA0000000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		AA0000000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		AA0000000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Viewer.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_HARDENED_RUNTIME = YES;
+				EXECUTABLE_NAME = JacksPDFViewer;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.nikhilsharma.JacksPDFViewer;
+				PRODUCT_MODULE_NAME = JacksPDFViewer;
+				PRODUCT_NAME = "Jack's PDF";
+				SKIP_INSTALL = NO;
+			};
+			name = Debug;
+		};
+		AA0000000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Viewer.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_HARDENED_RUNTIME = YES;
+				EXECUTABLE_NAME = JacksPDFViewer;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.nikhilsharma.JacksPDFViewer;
+				PRODUCT_MODULE_NAME = JacksPDFViewer;
+				PRODUCT_NAME = "Jack's PDF";
+				SKIP_INSTALL = NO;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A90000000000000000000001 /* Build configuration list for PBXProject "JacksPDFViewer" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (AA0000000000000000000001 /* Debug */, AA0000000000000000000002 /* Release */,);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A90000000000000000000002 /* Build configuration list for PBXNativeTarget "JacksPDFViewer" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (AA0000000000000000000003 /* Debug */, AA0000000000000000000004 /* Release */,);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A80000000000000000000001 /* Project object */;
+}

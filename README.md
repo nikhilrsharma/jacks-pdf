@@ -4,16 +4,16 @@
 
 A private, minimalist PDF reader for macOS, created by Nikhil Sharma with OpenAI ChatGPT models.
 
-Version 1.9.1 · Last updated November 5, 2026 · macOS 14 or later
+Version 1.9.3 · Build 29 · December 12, 2026 · macOS 14 or later
 
-## Download and documentation
+## Source and documentation
 
-[Download version 1.9.1](https://github.com/nikhilrsharma/jacks-pdf/releases/tag/v1.9.1) for Apple silicon, or build from source below. The app requires macOS 14 or later. Extract the ZIP and place **Jack’s PDF.app** in Applications, replacing an older copy if present.
+Version 1.9.3 fixes rotation on protected forms. Press **⌘R** for the current page or **⌥⌘R** for all pages. Protected PDFs retain their original orientation on disk.
 
-The downloadable app is ad-hoc signed, **not notarized by Apple**. macOS may block a downloaded copy; follow [Apple’s guidance for apps from outside the App Store](https://support.apple.com/102445) only if you trust this release, or build it locally. Do not disable Gatekeeper globally. An Intel release has not been validated.
+This GitHub version includes the source, tests and updated PRD. To run it on an Apple silicon Mac, [build locally](#build-locally) with Xcode.
 
 - [Product requirements document (PDF)](docs/Jacks-PDF-PRD.pdf)
-- [Complete app wording review](docs/App-Text-Review.txt)
+- [App wording reference from version 1.9.1](docs/App-Text-Review.txt)
 - [Validation history](VALIDATION.md)
 - [Privacy and file safety](SECURITY.md)
 
@@ -65,11 +65,11 @@ In Finder, select any PDF and choose **File → Get Info**. Expand **Open with**
 
 Click **Rotate** to turn the current page 90° clockwise. The adjacent arrow offers **Rotate current page** and **Rotate all pages**. Turns use a smooth 600 ms clockwise animation with subtle perspective and shadow movement, respecting the Mac's Reduce Motion setting. Repeated clicks continue clockwise through full turns. Four turns restore the original orientation.
 
-Choose **File → Save As…** after rotating. The standard save dialog starts in the original folder with a suggested new filename. The original file is always protected, including alternate paths and hard links to it. Other existing destination files may be replaced after the standard confirmation. Unsaved rotations prompt **Save As / Discard / Cancel** only when quitting the app or closing its window. Switching PDFs with the arrows, Open or Open Recent, and choosing Close PDF, do not show that warning. These actions discard unsaved rotations without modifying the original.
+For PDFs that allow rotated copies, choose **File → Save As…** after rotating. The standard save dialog starts in the original folder with a suggested new filename. The original file is always protected, including alternate paths and hard links to it. Other existing destination files may be replaced after the standard confirmation. Unsaved rotations prompt **Save As / Discard / Cancel** only when quitting the app or closing its window. Switching PDFs with the arrows, Open or Open Recent, and choosing Close PDF, do not show that warning. These actions discard unsaved rotations without modifying the original.
 
 Rotation uses native PDF page orientation rather than rasterizing the document. Export disables image downsampling and JPEG conversion and preserves native text/vector content. The tests check generated vector/text/form PDFs and a scanned JPEG fixture, including unchanged decoded image pixels and unchanged source bytes. These checks are not a guarantee for every unusual PDF or digital-signature workflow.
 
-Password-protected PDFs can be opened with their password. Rotated export of encrypted PDFs is currently unavailable because the app does not silently remove or weaken their protection. Passwords are not written to history.
+For encrypted PDFs and forms that restrict page changes, both rotation commands work for viewing only. **Save As…** stays disabled and closing the PDF resets its orientation without a save prompt. This also applies to protected forms that open without asking for a password. Passwords are never written to history.
 
 The nonresizable About dialog shows its complete contents without scrolling, using compact vertical spacing and the same 13-point text. It starts with the centred app icon and a text divider, followed by the app name and description, creator and model credits, update date and version. Text dividers separate the title, description, credits and tribute, followed by the unchanged photograph of Jack in a small, centred rounded frame. The tribute reads: “In loving memory of Jack, our sweetest companion and forever friend. You are still in our hearts and our lives every day.”
 
@@ -99,7 +99,7 @@ The build output is local and is not notarized for public binary distribution. N
 ./test.sh
 ```
 
-This compiles and runs three independent executables in `build/tests` (or `$BUILD_DIR/tests`). `DocumentSupportTests` checks source protection, exports, vector/text/forms, scanned-image preservation, invalid destinations, password handling, history, natural and creation-time folder order, fractional/tied/missing timestamps, preference persistence, renamed/replaced-file identity and snapshot cleanup. `ReaderViewTests` checks native layout, fit and manual zoom, rotation, scrolling, read-only forms/accessibility, and blocked print/action/context-menu paths. The reader checks need a normal macOS graphical login session, and briefly show a generated-document window for animation checks.
+This compiles and runs three independent executables in `build/tests` (or `$BUILD_DIR/tests`). `DocumentSupportTests` checks source protection, exports, vector/text/forms, scanned-image preservation, invalid destinations, password handling, history, natural and creation-time folder order, fractional/tied/missing timestamps, preference persistence, renamed/replaced-file identity and snapshot cleanup. `ReaderViewTests` checks native layout, fit and manual zoom, rotation and rendered page orientation on protected forms, scrolling, read-only forms/accessibility, and blocked print/action/context-menu paths. The reader checks need a normal macOS graphical login session, and briefly show a generated-document window for animation checks.
 
 `EncryptedLibraryTests` checks migration, authenticated encryption, tampering/wrong-key failures, private file modes, fresh nonces, 10,000-folder capacity, least-recently-used eviction, durable clearing and shortcut mapping. It injects an ephemeral key and never uses the user’s Keychain.
 

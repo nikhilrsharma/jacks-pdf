@@ -21,7 +21,7 @@ xcrun swiftc -swift-version 5 -parse-as-library -O \
   -module-cache-path "$BUILD_DIR/ModuleCache" \
   -module-name ReaderViewTests \
   -framework AppKit -framework PDFKit -framework CoreText -framework QuartzCore \
-  Sources/ReaderPDFView.swift Tests/ReaderViewTests.swift \
+  Sources/DocumentSupport.swift Sources/ReaderPDFView.swift Tests/ReaderViewTests.swift \
   -o "$TEST_DIR/ReaderViewTests"
 
 "$TEST_DIR/DocumentSupportTests"

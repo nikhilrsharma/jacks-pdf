@@ -177,7 +177,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         }
     }
 
-    private var isDirty: Bool { !rotations.isEmpty && rotations != savedRotations }
+    private var canSaveRotations: Bool { !rotations.isEmpty && source?.document.canExportRotations == true }
+    private var isDirty: Bool { canSaveRotations && rotations != savedRotations }
     private var canStartAction: Bool { !isBusy && !transitionInFlight && !fullScreenTransition && window?.attachedSheet == nil }
 
     private func buildWindow() {
@@ -338,7 +339,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         rotateButton.font = AppStyle.font()
         rotateButton.bezelStyle = .rounded
         rotateButton.image = rotateButton.image?.withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize: 11, weight: .regular))
-        rotateButton.toolTip = "Rotate the current page 90° clockwise (⌘R)"
         rotateMenuButton.target = self
         rotateMenuButton.action = #selector(showRotateMenu)
         rotateMenuButton.image = NSImage(systemSymbolName: "chevron.down", accessibilityDescription: "Rotation options")
@@ -454,6 +454,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         let app = submenu(AppStyle.name)
         add(app, "About \(AppStyle.name)", #selector(showAbout))
         add(app, "Shortcuts", #selector(showShortcuts))
+        add(app, "Privacy Policy…", #selector(showPrivacyPolicy))
         app.addItem(.separator())
         add(app, "Quit \(AppStyle.name)", #selector(quitApp), key: "q")
         let file = submenu("File")
@@ -470,6 +471,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     }
 
     @objc private func quitApp() { NSApp.terminate(nil) }
+    @objc private func showPrivacyPolicy() {
+        guard canStartAction,
+              let url = URL(string: "https://github.com/nikhilrsharma/jacks-pdf/blob/main/docs/Privacy-Policy.md") else { return }
+        // Only this fixed, public policy URL is opened. PDF-embedded links remain disabled.
+        NSWorkspace.shared.open(url, configuration: NSWorkspace.OpenConfiguration()) { [weak self] _, error in
+            guard error != nil else { return }
+            Task { @MainActor [weak self] in
+                guard let self, self.window.attachedSheet == nil else { return }
+                let alert = ReaderDialog()
+                alert.messageText = "Couldn’t open the privacy policy"
+                alert.informativeText = "Open the following address in your browser:\n\n\(url.absoluteString)"
+                alert.addButton(withTitle: "OK")
+                alert.beginSheetModal(for: self.window) { [weak self] _ in self?.drainQueuedOpen() }
+            }
+        }
+    }
     @objc private func toggleFullScreen(_ sender: Any?) {
         guard canStartAction else { return }
         window.toggleFullScreen(sender)
@@ -499,7 +516,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             menuItem.title = window?.styleMask.contains(.fullScreen) == true ? "Exit Full Screen" : "Full Screen"
             return canStartAction && !fullScreenTransition
         }
-        if menuItem.action == #selector(saveAsAction) { return source != nil && !rotations.isEmpty && canStartAction }
+        if menuItem.action == #selector(saveAsAction) { return canSaveRotations && canStartAction }
         if [#selector(rotateCurrent), #selector(rotateAll), #selector(closePDF)].contains(menuItem.action) { return source != nil && canStartAction }
         return canStartAction
     }
@@ -903,17 +920,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     }
     private func rotate(indices: [Int]) {
         guard let source, canStartAction else { return }
-        let valid = indices.filter { $0 >= 0 && $0 < source.document.pageCount }
-        for index in valid {
-            let value = ((rotations[index] ?? 0) + 90) % 360
-            if value == 0 { rotations.removeValue(forKey: index) } else { rotations[index] = value }
+        let applied = pdfView.rotate(pageIndices: indices)
+        if source.document.canExportRotations {
+            for index in applied {
+                let value = ((rotations[index] ?? 0) + 90) % 360
+                if value == 0 { rotations.removeValue(forKey: index) } else { rotations[index] = value }
+            }
         }
-        pdfView.rotate(pageIndices: valid)
         updateControls(); focusPDF()
     }
     @objc private func showRotateMenu() {
         guard let source else { return }
         let menu = NSMenu()
+        if !source.document.canExportRotations {
+            let hint = NSMenuItem(title: "Rotations are temporary for this protected PDF", action: nil, keyEquivalent: "")
+            hint.isEnabled = false
+            menu.addItem(hint)
+            menu.addItem(.separator())
+        }
         let current = NSMenuItem(title: "Rotate current page    ·    Page \(pdfView.currentPageIndex + 1) only", action: #selector(rotateCurrent), keyEquivalent: "r")
         current.target = self
         current.image = NSImage(systemSymbolName: "arrow.clockwise", accessibilityDescription: nil)
@@ -927,7 +951,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         menu.popUp(positioning: nil, at: NSPoint(x: 0, y: rotateMenuButton.bounds.minY - 5), in: rotateMenuButton)
     }
     @objc private func saveAsAction() {
-        guard canStartAction else { return }
+        guard canSaveRotations, canStartAction else { return }
         transitionInFlight = true
         Task {
             defer { transitionInFlight = false; drainQueuedOpen() }
@@ -935,7 +959,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         }
     }
     private func saveAs() async -> Bool {
-        guard let source, !isBusy, !rotations.isEmpty else { return false }
+        guard let source, !isBusy, canSaveRotations else { return false }
         let panel = NSSavePanel()
         panel.title = "Save Rotated PDF As"
         panel.allowedContentTypes = [.pdf]
@@ -1019,6 +1043,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         sizeSeparator.isHidden = source == nil
         pageSeparator.isHidden = source == nil
         rotateButton.title = isDirty ? "Rotate •" : "Rotate"
+        rotateButton.toolTip = source?.document.canExportRotations == false
+            ? "Rotate for viewing (⌘R). Closing this protected PDF resets its orientation."
+            : "Rotate the current page 90° clockwise (⌘R)"
     }
     private func presentError(_ error: Error) {
         let alert = ReaderDialog()
@@ -1047,7 +1074,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         }
         alert.leadingDelimiter = "• • •"
         alert.messageText = AppStyle.name
-        alert.informativeText = "• • •\n\nA private, minimal PDF viewer for Mac.\n\n• • •\n\nCreated by Nikhil Sharma\nMade with OpenAI ChatGPT models.\nLast updated: November 5, 2026\nVersion 1.9.1"
+        alert.informativeText = "• • •\n\nA private, minimal PDF viewer for Mac.\n\n• • •\n\nCreated by Nikhil Sharma\nMade with OpenAI ChatGPT models.\nLast updated: December 12, 2026\nVersion 1.9.3"
         alert.sectionDelimiter = "• • •"
         alert.closingText = "In loving memory of Jack, our sweetest companion and forever friend.\nYou are still in our hearts and our lives every day."
         alert.textAlignment = .center

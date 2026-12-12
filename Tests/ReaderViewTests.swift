@@ -105,6 +105,7 @@ struct ReaderViewTests {
         try check(document.string?.contains("Hello reader") == true, "Rotation must retain selectable vector text")
         print("PASS: current/all-page clockwise rotation, existing rotations, full turns and preserved manual zoom")
 
+        try checkProtectedRotation(reader: reader)
         try checkSettledRotationPresentation(reader: reader, window: window)
         try checkRotationPresentation(reader: reader, window: window)
         try checkPageActivation(reader: reader)
@@ -174,6 +175,87 @@ struct ReaderViewTests {
         try check(isFlipped ? clip.bounds.minY < downY : clip.bounds.minY > downY, "Repeated Up must scroll toward earlier pages")
         print("PASS: file-navigation arrows and smooth repeated vertical arrows")
         print("All ReaderView checks passed.")
+    }
+
+    @MainActor private static func checkProtectedRotation(reader: ReaderPDFView) throws {
+        // An owner-only password models a form that opens without prompting but
+        // forbids structural edits. Each page begins with a different orientation.
+        let fixture = try makePDF(markTopLeft: true)
+        guard let data = fixture.dataRepresentation(options: [
+            PDFDocumentWriteOption.ownerPasswordOption: "rotation-fixture-owner",
+            PDFDocumentWriteOption.accessPermissionsOption: NSNumber(value: 1 << 5)
+        ]), let document = ReadingPDFDocument(data: data) else {
+            throw ReaderTestFailure(description: "Could not generate the protected form")
+        }
+        try check(document.isEncrypted && !document.isLocked && !document.allowsDocumentAssembly &&
+                  !document.allowsCopying, "The form must be readable but prohibit assembly and copying")
+        let original = [0, 90, 270]
+        let indices = Array(0..<document.pageCount)
+        try check(indices.map { document.page(at: $0)!.rotation } == original,
+                  "The fixture must retain the original rotations")
+        let priorPreference = reader.prefersReducedMotion
+        defer {
+            reader.prefersReducedMotion = priorPreference
+            reader.window?.orderOut(nil)
+        }
+        reader.prefersReducedMotion = { false }
+        reader.window?.orderFrontRegardless()
+        reader.show(document: document, resetZoom: true)
+        settle(0.12)
+        for (targets, expected) in [([0], [90, 90, 270]), (indices, [180, 180, 0])] {
+            reader.rotate(pageIndices: targets)
+            try check(rotationOverlay(reader) != nil, "Protected pages must animate like other pages")
+            let deadline = Date().addingTimeInterval(3)
+            while rotationOverlay(reader) != nil && Date() < deadline { settle(0.02) }
+            try check(rotationOverlay(reader) == nil, "The temporary rotation overlay must finish")
+            for index in indices {
+                let page = document.page(at: index)!
+                let rect = reader.convert(page.bounds(for: .cropBox), from: page)
+                try check(page.rotation == expected[index] && (rect.width > rect.height) == (expected[index] % 180 == 90),
+                          "The settled orientation and layout must agree on page \(index + 1)")
+                try checkRenderedCorner(reader, page: page, rotation: expected[index])
+            }
+        }
+        reader.prefersReducedMotion = { true }
+        for _ in 0..<3 { reader.rotate(pageIndices: indices) }
+        reader.rotate(pageIndices: [0])
+        try check(indices.map { document.page(at: $0)!.rotation } == [180, 90, 270],
+                  "Four all-page turns must restore all pre-existing offsets independently of current-page turns")
+        try check(!document.allowsDocumentAssembly && !document.allowsCopying &&
+                  document.page(at: 0)?.annotations.first(where: { $0.fieldName == "unchanged-text" })?.widgetStringValue == "Original form value",
+                  "Temporary turns must retain permissions and form values")
+        guard let reopened = ReadingPDFDocument(data: data) else {
+            throw ReaderTestFailure(description: "Could not reopen the protected form")
+        }
+        reader.show(document: reopened, resetZoom: true)
+        settle()
+        try check(!reopened.allowsDocumentAssembly && reopened.isEncrypted &&
+                  indices.map { reopened.page(at: $0)!.rotation } == original,
+                  "A new session must start with the protected form's original page orientations")
+        print("PASS: protected form, settled current/all-page rotations, rendered corners and session reset")
+    }
+
+    @MainActor private static func checkRenderedCorner(_ reader: ReaderPDFView, page: PDFPage, rotation: Int) throws {
+        // Render via PDFKit after the animation is gone. A spinning snapshot or a
+        // different rotation getter alone cannot move the marker in these pixels.
+        let width = rotation % 180 == 0 ? 600 : 800
+        let height = rotation % 180 == 0 ? 800 : 600
+        guard let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,
+                                      bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else {
+            throw ReaderTestFailure(description: "Could not allocate the protected form rendering")
+        }
+        reader.draw(page, to: context)
+        guard let image = context.makeImage() else { throw ReaderTestFailure(description: "No form rendering") }
+        let pixels = NSBitmapImageRep(cgImage: image)
+        let corners = [(40, 40), (width - 40, 40), (width - 40, height - 40), (40, height - 40)]
+        for (index, point) in corners.enumerated() {
+            guard let color = pixels.colorAt(x: point.0, y: point.1)?.usingColorSpace(.deviceRGB) else {
+                throw ReaderTestFailure(description: "Could not read a rendered corner")
+            }
+            let red = color.redComponent > 0.8 && color.greenComponent < 0.4 && color.blueComponent < 0.4
+            try check(red == (index == rotation / 90), "The red marker must rotate clockwise to \(rotation)°")
+        }
     }
 
     @MainActor private static func checkPageActivation(reader: ReaderPDFView) throws {
@@ -604,7 +686,8 @@ struct ReaderViewTests {
         RunLoop.main.run(until: Date().addingTimeInterval(seconds))
     }
 
-    @MainActor private static func makePDF(pageCount: Int = 3, pageSize: CGSize = CGSize(width: 600, height: 800)) throws -> PDFDocument {
+    @MainActor private static func makePDF(pageCount: Int = 3, pageSize: CGSize = CGSize(width: 600, height: 800),
+                                          markTopLeft: Bool = false) throws -> PDFDocument {
         let data = NSMutableData()
         guard let consumer = CGDataConsumer(data: data as CFMutableData) else {
             throw ReaderTestFailure(description: "Could not create PDF data consumer")
@@ -617,6 +700,10 @@ struct ReaderViewTests {
             context.beginPDFPage(nil)
             context.setFillColor(CGColor(gray: 1, alpha: 1))
             context.fill(bounds)
+            if markTopLeft {
+                context.setFillColor(red: 1, green: 0, blue: 0, alpha: 1)
+                context.fill(CGRect(x: 20, y: bounds.maxY - 60, width: 40, height: 40))
+            }
             context.textPosition = CGPoint(x: 60, y: 680)
             let line = CTLineCreateWithAttributedString(NSAttributedString(string: "Hello reader, page \(index)",
                 attributes: [kCTFontAttributeName as NSAttributedString.Key: CTFontCreateWithName("Helvetica" as CFString, 24, nil)]))

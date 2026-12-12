@@ -46,6 +46,7 @@ private final class MemoryDefaults: UserDefaults {
         let originalBytes = try Data(contentsOf: source)
         let loaded = try await PDFLoader.load(url: source)
         try expect(loaded.document.pageCount == 3, "All source pages must load")
+        try expect(loaded.document.canExportRotations, "Ordinary PDFs must support saving rotations")
         try expect(loaded.byteCount == originalBytes.count, "File size must describe the original")
         let snapshotPermissions = try FileManager.default.attributesOfItem(atPath: loaded.snapshotURL.path)[.posixPermissions] as? NSNumber
         try expect(snapshotPermissions?.intValue == 0o600, "Snapshot must be private")
@@ -141,6 +142,7 @@ private final class MemoryDefaults: UserDefaults {
                                 matching: { if case .incorrectPassword = $0 { return true }; return false })
         let unlocked = try await PDFLoader.load(url: encrypted, password: "reader-secret")
         try expect(unlocked.document.pageCount == 3, "Encrypted PDFs must be viewable with the right password")
+        try expect(!unlocked.document.canExportRotations, "Unlocking a PDF must not enable unprotected export")
         try await expectFailure("encrypted export protection", operation: {
             try await RotationExport.save(source: unlocked, rotations: [0: 90], destinationURL: directory.appendingPathComponent("Unprotected.pdf"))
         }, matching: { if case .encryptedExportUnsupported = $0 { return true }; return false })

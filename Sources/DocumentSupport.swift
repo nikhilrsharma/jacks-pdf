@@ -60,6 +60,37 @@ struct FileIdentity: Equatable, Sendable {
     }
 }
 
+extension PDFDocument {
+    var canExportRotations: Bool { !isEncrypted && allowsDocumentAssembly }
+}
+
+/// PDFKit refuses to edit the orientation of assembly-restricted pages. For
+/// protected files, supply a viewing angle to PDFKit's layout and drawing code
+/// without changing the underlying PDF page, permissions or annotation data.
+final class ReadingPDFDocument: PDFDocument {
+    override var pageClass: AnyClass {
+        canExportRotations ? super.pageClass : ViewingPDFPage.self
+    }
+}
+
+private final class ViewingPDFPage: PDFPage {
+    // PDFKit creates its own page instances and reads orientation on drawing
+    // threads. Associate an atomic, immutable value only with pages that turn.
+    private static var angleKey: UInt8 = 0
+
+    override var rotation: Int {
+        get {
+            (objc_getAssociatedObject(self, &Self.angleKey) as? NSNumber)?.intValue ?? super.rotation
+        }
+        set {
+            guard newValue.isMultiple(of: 90) else { return }
+            let angle = (newValue % 360 + 360) % 360
+            let overrideAngle = angle == super.rotation ? nil : NSNumber(value: angle)
+            objc_setAssociatedObject(self, &Self.angleKey, overrideAngle, .OBJC_ASSOCIATION_RETAIN)
+        }
+    }
+}
+
 /// A private file-backed snapshot keeps lazy PDFKit reads consistent and limits memory use.
 /// The viewing document belongs to its UI owner; exports create a separate PDFDocument.
 final class LoadedPDF: @unchecked Sendable {
@@ -146,7 +177,7 @@ enum PDFLoader {
             let lease = try SnapshotLease()
             let snapshot = lease.directory.appendingPathComponent("document.pdf")
             let (identity, usedClone) = try copyStableFile(from: url, to: snapshot)
-            guard let document = PDFDocument(url: snapshot) else { throw PDFSupportError.unreadablePDF }
+            guard let document = ReadingPDFDocument(url: snapshot) else { throw PDFSupportError.unreadablePDF }
             if document.isLocked {
                 guard let password else { throw PDFSupportError.passwordRequired }
                 guard document.unlock(withPassword: password) else { throw PDFSupportError.incorrectPassword }
@@ -202,11 +233,14 @@ enum RotationExport {
         guard let document = PDFDocument(url: source.snapshotURL) else { throw PDFSupportError.unreadablePDF }
         if document.isLocked, let password = source.password { _ = document.unlock(withPassword: password) }
         guard !document.isEncrypted else { throw PDFSupportError.encryptedExportUnsupported }
+        guard document.allowsDocumentAssembly else { throw PDFSupportError.invalidRotation }
         for (index, delta) in rotations {
             guard index >= 0, index < document.pageCount, delta % 90 == 0,
                   let page = document.page(at: index) else { throw PDFSupportError.invalidRotation }
             let normalizedDelta = ((delta % 360) + 360) % 360
-            page.rotation = (page.rotation + normalizedDelta) % 360
+            let expected = (page.rotation + normalizedDelta) % 360
+            page.rotation = expected
+            guard page.rotation == expected else { throw PDFSupportError.invalidRotation }
         }
         // Keep native PDF text, vector content, images, annotations and their appearance streams.
         let options: [PDFDocumentWriteOption: Any] = [

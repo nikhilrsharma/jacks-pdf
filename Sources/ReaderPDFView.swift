@@ -287,10 +287,11 @@ final class ReaderPDFView: PDFView {
 
     /// The document changes synchronously; only its temporary presentation is queued.
     /// Every click receives a full quarter-turn, even when clicks arrive mid-animation.
-    func rotate(pageIndices: [Int]) {
-        guard let document else { return }
+    @discardableResult
+    func rotate(pageIndices: [Int]) -> Set<Int> {
+        guard let document else { return [] }
         let indices = Set(pageIndices.filter { (0..<document.pageCount).contains($0) })
-        guard !indices.isEmpty else { return }
+        guard !indices.isEmpty else { return [] }
         stopSmoothScroll()
         let reduceMotion = prefersReducedMotion()
         if reduceMotion { removeRotationAnimation() }
@@ -303,10 +304,14 @@ final class ReaderPDFView: PDFView {
         // Bounds notifications from our own layout/anchor restoration are not user scrolling.
         rotationLayoutDepth += 1
         defer { rotationLayoutDepth -= 1 }
-        for index in indices {
-            guard let page = document.page(at: index) else { continue }
-            page.rotation = (page.rotation + 90) % 360
+        // PDFKit can silently decline a setter. Only animate and track actual turns.
+        let applied = indices.filter { index in
+            guard let page = document.page(at: index) else { return false }
+            let expected = (page.rotation + 90) % 360
+            page.rotation = expected
+            return page.rotation == expected
         }
+        guard !applied.isEmpty else { removeRotationAnimation(); return [] }
         layoutDocumentView()
         if isFit {
             fitReferencePage = anchorPage ?? document.page(at: 0)
@@ -318,8 +323,9 @@ final class ReaderPDFView: PDFView {
         if let anchorPage { revealPageTop(anchorPage) }
         reportPage()
         if rotationOverlay != nil {
-            enqueueRotation(indices: indices)
+            enqueueRotation(indices: applied)
         }
+        return applied
     }
 
     private var readerScrollView: NSScrollView? {
