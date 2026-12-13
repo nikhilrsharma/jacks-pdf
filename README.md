@@ -2,18 +2,18 @@
 
 <img src="Resources/AppIcon.png" alt="Jack’s PDF icon" width="112">
 
-A private, minimalist PDF reader for macOS, created by Nikhil Sharma with OpenAI ChatGPT models.
+A private, minimalist PDF reader for macOS, created by Nikhil Sharma. Developed with assistance from an LLM. The app reads PDFs locally and has no AI features.
 
-Version 1.9.3 · Build 29 · December 12, 2026 · macOS 14 or later
+Version 1.9.4 · Build 30 · December 13, 2026 · macOS 14 or later
 
 ## Source and documentation
 
-Version 1.9.3 fixes rotation on protected forms. Press **⌘R** for the current page or **⌥⌘R** for all pages. Protected PDFs retain their original orientation on disk.
+You can rotate protected forms for reading, even when the PDF blocks page changes. Press **⌘R** for the current page or **⌥⌘R** for all pages. Protected PDFs retain their original orientation on disk.
 
 This GitHub version includes the source, tests and updated PRD. To run it on an Apple silicon Mac, [build locally](#build-locally) with Xcode.
 
 - [Product requirements document (PDF)](docs/Jacks-PDF-PRD.pdf)
-- [App wording reference from version 1.9.1](docs/App-Text-Review.txt)
+- [App wording reference](docs/App-Text-Review.txt)
 - [Validation history](VALIDATION.md)
 - [Privacy and file safety](SECURITY.md)
 
@@ -71,7 +71,7 @@ Rotation uses native PDF page orientation rather than rasterizing the document. 
 
 For encrypted PDFs and forms that restrict page changes, both rotation commands work for viewing only. **Save As…** stays disabled and closing the PDF resets its orientation without a save prompt. This also applies to protected forms that open without asking for a password. Passwords are never written to history.
 
-The nonresizable About dialog shows its complete contents without scrolling, using compact vertical spacing and the same 13-point text. It starts with the centred app icon and a text divider, followed by the app name and description, creator and model credits, update date and version. Text dividers separate the title, description, credits and tribute, followed by the unchanged photograph of Jack in a small, centred rounded frame. The tribute reads: “In loving memory of Jack, our sweetest companion and forever friend. You are still in our hearts and our lives every day.”
+The nonresizable About dialog shows its complete contents without scrolling, using compact vertical spacing and the same 13-point text. It starts with the centred app icon and a text divider, followed by the app name and description, creator and development credits, update date and version. Text dividers separate the title, description, credits and tribute, followed by the unchanged photograph of Jack in a small, centred rounded frame. The tribute reads: “In loving memory of Jack, our sweetest companion and forever friend. You are still in our hearts and our lives every day.”
 
 ## Build locally
 

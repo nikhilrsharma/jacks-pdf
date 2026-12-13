@@ -1,6 +1,6 @@
 Jack's PDF — App text review
-Version: 1.9.1 · Prepared: November 5, 2026
-185 numbered entries · 20 groups
+Version: 1.9.4 · Prepared: December 13, 2026
+190 numbered entries · 20 groups
 
 Complete review of app-defined wording and dynamic text templates, with tooltips, accessibility text and macOS-owned messages separated. Braces identify values supplied by a file, the reader state or macOS.
 
@@ -94,7 +94,7 @@ Text: Rotate
 Ownership: App wording
 
 [T011] Rotate button
-Trigger: Rotations differ from the last saved rotation state.
+Trigger: The PDF has exportable rotations that differ from the last saved state.
 Text: Rotate •
 Ownership: App wording
 Note: The bullet marks unsaved rotations.
@@ -283,6 +283,12 @@ Text: Open PDF
 Ownership: App wording
 
 ROTATION DROPDOWN
+
+[T213] Protected PDF notice
+Trigger: Open the arrow beside Rotate on an encrypted PDF or a PDF that restricts page changes.
+Text: Rotations are temporary for this protected PDF
+Ownership: App wording
+Note: This disabled heading appears above the two enabled rotation commands.
 
 [T040] Current-page choice
 Trigger: Open the arrow beside Rotate.
@@ -485,7 +491,7 @@ Text: Choose a different filename. The original PDF cannot be replaced, includin
 Ownership: App wording
 
 [T065] Error dialog explanation
-Trigger: Save As is attempted on an encrypted PDF.
+Trigger: The exporter receives an encrypted PDF. The File menu disables Save As for these documents.
 Text: This encrypted PDF can be viewed, but saving rotated copies is unavailable because its protection cannot be safely preserved.
 Ownership: App wording
 
@@ -672,17 +678,17 @@ Ownership: App wording
 
 [T095] About information
 Trigger: About is open.
-Text: Made with OpenAI ChatGPT models.
+Text: Developed with assistance from an LLM.
 Ownership: App wording
 
 [T172] About information
 Trigger: About is open.
-Text: Last updated: November 5, 2026
+Text: Last updated: December 13, 2026
 Ownership: App wording
 
 [T097] About information
 Trigger: About is open.
-Text: Version 1.9.1
+Text: Version 1.9.4
 Ownership: App wording
 
 [T139] About text delimiter
@@ -861,8 +867,13 @@ Text: Allow access to this PDF's folder
 Ownership: App wording
 
 [T173] Rotate button
-Trigger: Hover over Rotate.
+Trigger: Hover over Rotate when rotated copies can be saved.
 Text: Rotate the current page 90° clockwise (⌘R)
+Ownership: App wording
+
+[T214] Protected PDF rotation
+Trigger: Hover over Rotate when rotations are available for viewing only.
+Text: Rotate for viewing (⌘R). Closing this protected PDF resets its orientation.
 Ownership: App wording
 
 [T174] Fit button
@@ -1046,6 +1057,25 @@ Text: Copyright © 2026 Nikhil Sharma
 Ownership: App wording
 Note: Not a separate in-app document-properties feature.
 
+[T210] Privacy policy menu item
+Trigger: The app menu is open, below Shortcuts.
+Text: Privacy Policy…
+Ownership: App wording
+Note: Opens only the fixed public policy URL in the default browser. No PDF content, filenames or history are included in the URL. PDF-embedded links remain disabled.
+
+[T211] Privacy policy handoff failure
+Trigger: macOS cannot hand the fixed policy URL to a browser and no other sheet is open.
+Text: Couldn’t open the privacy policy
+Ownership: App wording
+
+[T212] Privacy policy handoff recovery
+Trigger: The policy handoff failure dialog is displayed.
+Text: Open the following address in your browser:
+
+https://github.com/nikhilrsharma/jacks-pdf/blob/main/docs/Privacy-Policy.md
+Ownership: App wording
+Note: One OK button dismisses the dialog. Browser errors after a successful handoff are handled by the browser.
+
 SCENARIO BEHAVIOUR AND MESSAGES
 
 Menu commands and reading keys: The selected Open, Save As, Close Window, Quit, Full Screen, zoom and rotation shortcuts are enabled; Find and Save are not. The app menu has no Hide command. Up/down reading and left/right PDF navigation remain, as do standard dialog Return/Escape actions.
@@ -1053,6 +1083,8 @@ Menu commands and reading keys: The selected Open, Save As, Close Window, Quit, 
 Window sizing: The green window zoom button is hidden. View contains only Full Screen (or Exit Full Screen), using Control-Command-F. There is no Window menu.
 
 Switching or closing a PDF: Left/right navigation, Open, Open Recent and Close PDF discard unsaved rotations without a rotation warning. A failed or canceled new-file load preserves the current document and its rotations. The warning appears only when closing the app window or quitting.
+
+Protected PDFs: Rotation works for the current page and all pages. The app shows no unsaved marker or prompt. Save As stays disabled. Closing the PDF or switching to another PDF resets the viewing angles.
 
 Successful save: No success alert or confirmation sentence is displayed. The unsaved-rotation bullet clears.
 

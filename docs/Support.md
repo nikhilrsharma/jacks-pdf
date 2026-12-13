@@ -18,9 +18,11 @@ Folder access is optional. The standard macOS folder picker grants access needed
 
 **Fit** adjusts the active page to the window width. The manual slider ranges from 20% to 200%; Fit can use a scale outside that range when needed. Zoom does not reflow PDF text.
 
-**Rotate** turns the active page clockwise by 90 degrees. Its dropdown also offers **Rotate all pages**. To keep the result, choose **File > Save As** and select a different filename. The source PDF is protected. Replacing another existing destination requires the normal macOS confirmation.
+**Rotate** turns the active page clockwise by 90 degrees. Its dropdown also offers **Rotate all pages**. For PDFs that allow changes, choose **File > Save As** and select a different filename. The source PDF is protected. Replacing another existing destination requires the normal macOS confirmation.
 
-Save a rotated copy before switching PDFs if you want to keep the rotation. A successful switch discards unsaved rotations without changing the original. Closing the app window or quitting with unsaved rotations offers Save As, Discard and Cancel.
+For encrypted PDFs and forms that restrict page changes, rotation is temporary. Use **⌘R** for the active page or **⌥⌘R** for all pages. **Save As** stays disabled. Reopening the document restores the original orientation, even if it opened without a password.
+
+For other PDFs, save a rotated copy before switching if you want to keep the rotation. A successful switch discards unsaved rotations without changing the original. Closing the app window or quitting with unsaved rotations offers Save As, Discard and Cancel.
 
 ## Recent files and privacy
 

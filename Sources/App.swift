@@ -1074,7 +1074,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         }
         alert.leadingDelimiter = "• • •"
         alert.messageText = AppStyle.name
-        alert.informativeText = "• • •\n\nA private, minimal PDF viewer for Mac.\n\n• • •\n\nCreated by Nikhil Sharma\nMade with OpenAI ChatGPT models.\nLast updated: December 12, 2026\nVersion 1.9.3"
+        alert.informativeText = "• • •\n\nA private, minimal PDF viewer for Mac.\n\n• • •\n\nCreated by Nikhil Sharma\nDeveloped with assistance from an LLM.\nLast updated: December 13, 2026\nVersion 1.9.4"
         alert.sectionDelimiter = "• • •"
         alert.closingText = "In loving memory of Jack, our sweetest companion and forever friend.\nYou are still in our hearts and our lives every day."
         alert.textAlignment = .center

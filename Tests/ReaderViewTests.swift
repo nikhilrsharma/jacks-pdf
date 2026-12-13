@@ -12,7 +12,7 @@ private func check(_ condition: @autoclosure () throws -> Bool, _ message: Strin
     if try !condition() { throw ReaderTestFailure(description: message) }
 }
 
-/// Native AppKit/PDFKit integration checks; uses generated pages in an unshown window.
+/// Native AppKit/PDFKit integration checks using generated pages in a test window.
 /// Run separately from DocumentSupportTests because each executable has its own entry point.
 @main
 struct ReaderViewTests {
@@ -22,6 +22,9 @@ struct ReaderViewTests {
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 800, height: 650),
                               styleMask: [.titled, .closable], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
+        // Reopening the test window can retime its layer tree during the first
+        // turn. Disable only the window transition, keeping all page effects live.
+        window.animationBehavior = .none
         defer { window.close() }
         let reader = ReaderPDFView(frame: NSRect(x: 0, y: 0, width: 800, height: 650))
         window.contentView = reader

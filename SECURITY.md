@@ -1,6 +1,6 @@
 # Privacy and file safety
 
-Jack's PDF is a local macOS app. It is created by Nikhil Sharma with OpenAI ChatGPT models. There is no analytics SDK, account service, tracking endpoint, automatic updater or network entitlement.
+Jack's PDF is a local macOS app. It processes documents on the device and offers no AI services. There is no analytics SDK, account service, tracking endpoint, automatic updater or network entitlement.
 
 ## Permissions and local storage
 
@@ -26,11 +26,11 @@ Exports start from the original private snapshot and apply only the requested pa
 
 The exporter retains native PDF objects and disables image downsampling, conversion to JPEG and annotation burn-in. Automated fixtures verify native text/vector resources, existing form values/flags, source-byte preservation, and unchanged scanned-image dimensions and decoded pixels. PDFKit may reorganize PDF structure, compression or metadata; byte-for-byte output equivalence is not promised. Exporting signed or specialized PDFs has not been validated as preserving their signatures or specialized conformance.
 
-Encrypted PDFs can be viewed after unlocking. Their rotated export is rejected rather than producing a copy with changed protection.
+Encrypted PDFs and forms that prohibit page assembly can rotate for viewing. Only the viewing angle changes in memory. Save As stays disabled and closing the document discards those angles. File protection, form values and the original page orientations stay intact.
 
 ## Signing and public release
 
-The local build uses ad-hoc signing (`codesign --sign -`) and does not access an Apple ID or embed a Developer ID certificate, team identifier or provisioning profile. The downloadable binary is ad-hoc signed and is not notarized by Apple. Creator attribution is limited to Nikhil Sharma's name.
+The local `build.sh` script uses ad-hoc signing (`codesign --sign -`) and does not need an Apple ID, Developer ID certificate, team identifier or provisioning profile. App Store builds are signed separately through Xcode. The public source release excludes signed archives, signing credentials, user data and local configuration.
 
 The public repository uses the MIT licence and contains reviewed source, synthetic test code, documentation and intended artwork. Private documents, history/bookmarks, build logs, credentials and signing material are excluded. The public memorial photo retains its decoded pixels but has camera/editing metadata removed. The build script performs no publication or upload.
 

@@ -256,3 +256,10 @@ Live visual checks confirmed the compact toolbar and matching About text. Instal
 - Release build 27 and strict signature verification passed. The installed executable contains the shortened label, and live startup completed. The previous 1.9 functional suite results remain applicable; no full suite rerun was needed for this wording-only change.
 - Updated the README, wording inventory and nine-page PRD. All rendered PRD pages were visually reviewed, with text and margin checks also passing.
 - Release packaging verifies identical files across the built, installed and extracted archive bundles, including executable permissions and the strict signature. Only intended source, artwork and documentation are included; no private data or signing identity was added.
+
+## Version 1.9.4 · December 13, 2026
+
+- The signed application launched with the new development credit and version in About. Recent files remained accessible after the update.
+- A separate local test on an eight-page encrypted form reproduced the native refusal to change page orientation. Comparing rendered pages after each animation confirmed that the first page turned 90° on its own, then reached 180° when the other seven turned 90° with Rotate All. Closing and reopening restored the original angles. Both the original and the private test copy remained byte-for-byte unchanged.
+- Both commands were also exercised through the installed reader. Its rotation menu explained the temporary orientation and Save As stayed disabled. The form is excluded from the repository and test fixtures.
+- All three native suites passed. The reader test window opens without its own transition so it does not interfere with measuring the page animation. The existing checks still verify 600 ms clockwise turns, rapid clicks, 24 completed rotations, perspective, shadows and Reduce Motion.
